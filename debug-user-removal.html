@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug User Removal Navigation</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; font-family: monospace; max-height: 400px; overflow-y: auto; }
+        button { margin: 5px; padding: 8px 15px; }
+        .warning { color: orange; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>Debug User Removal Navigation Issue</h1>
+    
+    <div class="debug-section">
+        <h3>Instructions:</h3>
+        <ol>
+            <li>Open this page in a separate tab</li>
+            <li>Go back to your main application</li>
+            <li>Navigate to the group user management modal</li>
+            <li>Try to remove a user from a group</li>
+            <li>Watch this debug page for navigation changes</li>
+        </ol>
+    </div>
+    
+    <div class="debug-section">
+        <h3>Navigation State Monitor:</h3>
+        <div class="log" id="navigationLog">
+            <p>Waiting for navigation events...</p>
+        </div>
+        <button onclick="clearLog()">Clear Log</button>
+        <button onclick="checkCurrentState()">Check Current State</button>
+    </div>
+
+    <script>
+        function clearLog() {
+            document.getElementById('navigationLog').innerHTML = '<p>Log cleared...</p>';
+        }
+        
+        function checkCurrentState() {
+            const log = document.getElementById('navigationLog');
+            const currentSection = document.querySelector('.content-section.active');
+            const currentTab = document.querySelector('.nav-btn.active');
+            
+            log.innerHTML += `<p class="success">Current State Check:</p>`;
+            log.innerHTML += `<p>Section: ${currentSection?.id || 'None'}</p>`;
+            log.innerHTML += `<p>Tab: ${currentTab?.getAttribute('data-section') || 'None'}</p>`;
+            log.innerHTML += `<p>URL: ${window.location.href}</p>`;
+            log.innerHTML += `<hr>`;
+        }
+        
+        // Monitor for navigation changes
+        let lastUrl = window.location.href;
+        let lastSection = null;
+        let lastTab = null;
+        
+        function updateNavigationState() {
+            const currentSection = document.querySelector('.content-section.active');
+            const currentTab = document.querySelector('.nav-btn.active');
+            const currentUrl = window.location.href;
+            
+            const log = document.getElementById('navigationLog');
+            
+            // Check for section changes
+            if (lastSection !== currentSection?.id) {
+                log.innerHTML += `<p class="warning">⚠ Section changed from "${lastSection}" to "${currentSection?.id}"</p>`;
+                lastSection = currentSection?.id;
+            }
+            
+            // Check for tab changes
+            if (lastTab !== currentTab?.getAttribute('data-section')) {
+                log.innerHTML += `<p class="warning">⚠ Tab changed from "${lastTab}" to "${currentTab?.getAttribute('data-section')}"</p>`;
+                lastTab = currentTab?.getAttribute('data-section');
+            }
+            
+            // Check for URL changes
+            if (lastUrl !== currentUrl) {
+                log.innerHTML += `<p class="error">⚠ URL changed from "${lastUrl}" to "${currentUrl}"</p>`;
+                lastUrl = currentUrl;
+            }
+            
+            // Auto-scroll to bottom
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        // Check every 100ms for changes
+        setInterval(updateNavigationState, 100);
+        
+        // Initial state
+        setTimeout(() => {
+            const currentSection = document.querySelector('.content-section.active');
+            const currentTab = document.querySelector('.nav-btn.active');
+            lastSection = currentSection?.id;
+            lastTab = currentTab?.getAttribute('data-section');
+            
+            const log = document.getElementById('navigationLog');
+            log.innerHTML = `<p class="success">Initial State:</p>`;
+            log.innerHTML += `<p>Section: ${lastSection || 'None'}</p>`;
+            log.innerHTML += `<p>Tab: ${lastTab || 'None'}</p>`;
+            log.innerHTML += `<p>URL: ${lastUrl}</p>`;
+            log.innerHTML += `<hr>`;
+            log.innerHTML += `<p>Monitoring for changes...</p>`;
+        }, 500);
+        
+        // Override console.log to capture navigation-related logs
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const message = args.join(' ');
+            if (message.includes('navigation') || message.includes('section') || message.includes('tab')) {
+                const log = document.getElementById('navigationLog');
+                log.innerHTML += `<p class="success">LOG: ${message}</p>`;
+                log.scrollTop = log.scrollHeight;
+            }
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            const message = args.join(' ');
+            const log = document.getElementById('navigationLog');
+            log.innerHTML += `<p class="error">ERROR: ${message}</p>`;
+            log.scrollTop = log.scrollHeight;
+        };
+        
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            const message = args.join(' ');
+            if (message.includes('navigation') || message.includes('state changed')) {
+                const log = document.getElementById('navigationLog');
+                log.innerHTML += `<p class="warning">WARN: ${message}</p>`;
+                log.scrollTop = log.scrollHeight;
+            }
+        };
+    </script>
+</body>
+</html>

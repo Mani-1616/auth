@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Removal Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; font-family: monospace; }
+        button { margin: 5px; padding: 8px 15px; }
+    </style>
+</head>
+<body>
+    <h1>User Removal Test</h1>
+    
+    <div class="test-section">
+        <h3>Test Steps:</h3>
+        <ol>
+            <li>Open browser developer tools (F12)</li>
+            <li>Go to the Console tab</li>
+            <li>Navigate to the Users section</li>
+            <li>Open a group user management modal</li>
+            <li>Remove a user from the group</li>
+            <li>Check the console logs for any navigation issues</li>
+        </ol>
+    </div>
+    
+    <div class="test-section">
+        <h3>Expected Behavior:</h3>
+        <ul>
+            <li>When removing a user from a group, the modal should refresh</li>
+            <li>The user should be removed from the group</li>
+            <li>No navigation to home page should occur</li>
+            <li>No errors should appear in the console</li>
+        </ul>
+    </div>
+    
+    <div class="test-section">
+        <h3>Debug Information:</h3>
+        <div class="log" id="debugLog">
+            <p>Debug logs will appear here when you run the test...</p>
+        </div>
+        <button onclick="clearLog()">Clear Log</button>
+        <button onclick="testNavigationState()">Test Navigation State</button>
+        <button onclick="testModalDetection()">Test Modal Detection</button>
+    </div>
+
+    <script>
+        function clearLog() {
+            document.getElementById('debugLog').innerHTML = '<p>Log cleared...</p>';
+        }
+        
+        function testNavigationState() {
+            const log = document.getElementById('debugLog');
+            log.innerHTML = '<p>Testing navigation state...</p>';
+            
+            // Check current tab and section
+            const currentSection = document.querySelector('.content-section.active');
+            const currentTab = document.querySelector('.nav-btn.active');
+            
+            log.innerHTML += `<p>Current section: ${currentSection?.id || 'None'}</p>`;
+            log.innerHTML += `<p>Current tab: ${currentTab?.getAttribute('data-section') || 'None'}</p>`;
+            
+            // Check if we're on users tab
+            if (currentSection && currentSection.id === 'users') {
+                log.innerHTML += `<p style="color: green;">✓ Currently on users tab</p>`;
+            } else {
+                log.innerHTML += `<p style="color: orange;">⚠ Not on users tab</p>`;
+            }
+        }
+        
+        function testModalDetection() {
+            const log = document.getElementById('debugLog');
+            log.innerHTML = '<p>Testing modal detection...</p>';
+            
+            // Check for various modals
+            const userGroupModal = document.getElementById('userGroupManagementModal');
+            const groupUserModal = document.getElementById('groupUserManagementModal');
+            
+            log.innerHTML += `<p>User Group Management Modal: ${userGroupModal ? (userGroupModal.style.display === 'block' ? 'Open' : 'Closed') : 'Not found'}</p>`;
+            log.innerHTML += `<p>Group User Management Modal: ${groupUserModal ? (groupUserModal.style.display === 'block' ? 'Open' : 'Closed') : 'Not found'}</p>`;
+            
+            if (userGroupModal && userGroupModal.style.display === 'block') {
+                log.innerHTML += `<p style="color: green;">✓ User Group Management Modal is open</p>`;
+            } else if (groupUserModal && groupUserModal.style.display === 'block') {
+                log.innerHTML += `<p style="color: green;">✓ Group User Management Modal is open</p>`;
+            } else {
+                log.innerHTML += `<p style="color: orange;">⚠ No relevant modal is open</p>`;
+            }
+        }
+        
+        // Override console.log to also show in our debug log
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const log = document.getElementById('debugLog');
+            log.innerHTML += `<p style="color: green;">LOG: ${args.join(' ')}</p>`;
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            const log = document.getElementById('debugLog');
+            log.innerHTML += `<p style="color: red;">ERROR: ${args.join(' ')}</p>`;
+        };
+        
+        // Monitor for navigation changes
+        let lastUrl = window.location.href;
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.type === 'childList') {
+                    const log = document.getElementById('debugLog');
+                    log.innerHTML += `<p style="color: red;">⚠ DOM changed: ${mutation.target.nodeName}</p>`;
+                }
+            });
+        });
+        
+        // Start observing
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+        
+        // Monitor URL changes
+        setInterval(function() {
+            if (window.location.href !== lastUrl) {
+                const log = document.getElementById('debugLog');
+                log.innerHTML += `<p style="color: red;">⚠ URL changed from ${lastUrl} to ${window.location.href}</p>`;
+                lastUrl = window.location.href;
+            }
+        }, 100);
+    </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resource Removal Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; font-family: monospace; }
+        button { margin: 5px; padding: 8px 15px; }
+    </style>
+</head>
+<body>
+    <h1>Resource Removal Test</h1>
+    
+    <div class="test-section">
+        <h3>Test Steps:</h3>
+        <ol>
+            <li>Open browser developer tools (F12)</li>
+            <li>Go to the Console tab</li>
+            <li>Navigate to group resource management</li>
+            <li>Add some resources to a group</li>
+            <li>Remove the last resource</li>
+            <li>Click Save</li>
+            <li>Check the console logs for any errors</li>
+        </ol>
+    </div>
+    
+    <div class="test-section">
+        <h3>Expected Behavior:</h3>
+        <ul>
+            <li>When removing the last resource, the UI should show no selected resources</li>
+            <li>When saving, the backend should remove all mappings from the resource set</li>
+            <li>The resource access should be removed from the group</li>
+            <li>No errors should appear in the console</li>
+        </ul>
+    </div>
+    
+    <div class="test-section">
+        <h3>Debug Information:</h3>
+        <div class="log" id="debugLog">
+            <p>Debug logs will appear here when you run the test...</p>
+        </div>
+        <button onclick="clearLog()">Clear Log</button>
+        <button onclick="testResourceDetection()">Test Resource Detection</button>
+    </div>
+
+    <script>
+        function clearLog() {
+            document.getElementById('debugLog').innerHTML = '<p>Log cleared...</p>';
+        }
+        
+        function testResourceDetection() {
+            const log = document.getElementById('debugLog');
+            log.innerHTML = '<p>Testing resource detection...</p>';
+            
+            // Test if the containers exist
+            const gatewayContainer = document.getElementById('groupManageGatewaysList');
+            const contentContainer = document.getElementById('groupManageContentsList');
+            
+            log.innerHTML += `<p>Gateway container found: ${gatewayContainer ? 'Yes' : 'No'}</p>`;
+            log.innerHTML += `<p>Content container found: ${contentContainer ? 'Yes' : 'No'}</p>`;
+            
+            if (gatewayContainer) {
+                const selectedGateways = gatewayContainer.querySelectorAll('.resource-section:last-child .resource-item');
+                log.innerHTML += `<p>Selected gateways found: ${selectedGateways.length}</p>`;
+                log.innerHTML += `<p>Gateway container HTML: ${gatewayContainer.innerHTML.substring(0, 200)}...</p>`;
+            }
+            
+            if (contentContainer) {
+                const selectedContents = contentContainer.querySelectorAll('.resource-section:last-child .resource-item');
+                log.innerHTML += `<p>Selected contents found: ${selectedContents.length}</p>`;
+                log.innerHTML += `<p>Content container HTML: ${contentContainer.innerHTML.substring(0, 200)}...</p>`;
+            }
+        }
+        
+        // Override console.log to also show in our debug log
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const log = document.getElementById('debugLog');
+            log.innerHTML += `<p style="color: green;">LOG: ${args.join(' ')}</p>`;
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            const log = document.getElementById('debugLog');
+            log.innerHTML += `<p style="color: red;">ERROR: ${args.join(' ')}</p>`;
+        };
+    </script>
+</body>
+</html>
